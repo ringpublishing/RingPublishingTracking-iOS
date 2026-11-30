@@ -280,3 +280,103 @@ class EventsFactoryTests: XCTestCase {
         XCTAssertNotNil(params["VM"], "VM parameter should contain message")
     }
 }
+
+// MARK: - Aureus click parameters Tests
+extension EventsFactoryTests {
+
+    func testAppendAureusClickParameters_teaserAndContextProvided_returnedEventIsDecorated() {
+        // Given
+        let factory = EventsFactory()
+        let context = sampleClickAureusEventContext()
+
+        // When
+        let event = factory.appendAureusClickParameters(to: sampleBaseClickEvent(factory: factory),
+                                                        teaser: sampleClickTeaser,
+                                                        eventContext: context)
+        let params = event.eventParameters
+
+        // Then
+        XCTAssertEqual(event.analyticsSystemName, AnalyticsSystem.kropkaEvents.rawValue, "Analytics system should be correct")
+        XCTAssertEqual(event.eventName, EventType.click.rawValue, "Event name should be correct")
+        XCTAssertEqual(params["VE"], "eventName", "VE should be correct")
+        XCTAssertEqual(params["VU"], "https://domain.com", "VU should be correct")
+        XCTAssertEqual(params["PU"], "contentid", "PU should be correct")
+        XCTAssertEqual(params["VC"], "selected_for_you", "VC should be correct")
+        XCTAssertEqual(params["EI"], sampleClickTeaser.offerId, "EI should be correct")
+        XCTAssertEqual(params["ECX"], encodedAureusEventContext(teaserId: "teaserId"), "ECX should be correct")
+        XCTAssertNil(context.teaserId, "Passed context must not be mutated")
+    }
+
+    func testAppendAureusClickParameters_teaserOnlyProvided_onlyEIAdded() {
+        // Given
+        let factory = EventsFactory()
+
+        // When
+        let event = factory.appendAureusClickParameters(to: sampleBaseClickEvent(factory: factory),
+                                                        teaser: sampleClickTeaser,
+                                                        eventContext: nil)
+        let params = event.eventParameters
+
+        // Then
+        XCTAssertEqual(params["EI"], sampleClickTeaser.offerId, "EI should be correct")
+        XCTAssertNil(params["ECX"], "ECX should be empty")
+    }
+
+    func testAppendAureusClickParameters_contextOnlyProvided_onlyECXAddedWithoutTeaserId() {
+        // Given
+        let factory = EventsFactory()
+
+        // When
+        let event = factory.appendAureusClickParameters(to: sampleBaseClickEvent(factory: factory),
+                                                        teaser: nil,
+                                                        eventContext: sampleClickAureusEventContext())
+        let params = event.eventParameters
+
+        // Then
+        XCTAssertNil(params["EI"], "EI should be empty")
+        XCTAssertEqual(params["ECX"], encodedAureusEventContext(teaserId: nil), "ECX should be correct")
+    }
+
+    func testAppendAureusClickParameters_noAureusDataProvided_returnedEventIsUnchanged() {
+        // Given
+        let factory = EventsFactory()
+        let baseEvent = sampleBaseClickEvent(factory: factory)
+
+        // When
+        let event = factory.appendAureusClickParameters(to: baseEvent, teaser: nil, eventContext: nil)
+
+        // Then
+        XCTAssertEqual(event.eventParameters, baseEvent.eventParameters, "Parameters should be unchanged")
+    }
+
+    // MARK: Helpers
+
+    private var sampleClickTeaser: AureusTeaser {
+        AureusTeaser(teaserId: "teaserId", offerId: "offerId", contentId: "contentId")
+    }
+
+    private func sampleClickAureusEventContext() -> AureusEventContext {
+        AureusEventContext(variantUuid: "4f37f85f-a8ad-4e6c-a426-5a42fce67ecc",
+                           batchId: "g9fewcisss",
+                           recommendationId: "a5uam4ufuu",
+                           segmentId: "uuid_word2vec_artemis_id_bisect_50_10.8",
+                           impressionEventType: "AUREUS_IMPRESSION_EVENT_AND_USER_ACTION")
+    }
+
+    private func sampleBaseClickEvent(factory: EventsFactory) -> Event {
+        factory.createClickEvent(selectedElementName: "eventName",
+                                 publicationUrl: URL(string: "https://domain.com"),
+                                 contentIdentifier: "contentId",
+                                 clickContext: "selected_for_you")
+    }
+
+    private func encodedAureusEventContext(teaserId: String?) -> String {
+        // Keys are sorted and nil values are skipped, so 'teaser_id' is absent when there is no teaser
+        let teaserIdJson = teaserId.map { ",\"teaser_id\":\"\($0)\"" } ?? ""
+        let json = "{\"context\":{\"aureus\":{\"batch_id\":\"g9fewcisss\",\"recommendation_id\":\"a5uam4ufuu\"," +
+            "\"segment_id\":\"uuid_word2vec_artemis_id_bisect_50_10.8\"\(teaserIdJson)," +
+            "\"variant_uuid\":\"4f37f85f-a8ad-4e6c-a426-5a42fce67ecc\"}}}"
+
+        return Data(json.utf8).base64EncodedString()
+    }
+}

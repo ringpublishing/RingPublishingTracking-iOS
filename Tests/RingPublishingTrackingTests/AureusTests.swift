@@ -88,8 +88,9 @@ class AureusTests: XCTestCase {
         // When
         RingPublishingTracking.shared.reportContentClick(selectedElementName: selectedElementName,
                                                          publicationUrl: publicationUrl,
-                                                         teaser: teaser,
-                                                         eventContext: context)
+                                                         contentId: contentId.uuidString,
+                                                         aureusTeaser: teaser,
+                                                         aureusEventContext: context)
 
         // Then
         DispatchQueue.main.asyncAfter(deadline: .now() + 3, execute: {
@@ -101,6 +102,7 @@ class AureusTests: XCTestCase {
             XCTAssertEqual(params?["VU"], publicationUrl.absoluteString, "VC parameter should be correct")
             XCTAssertEqual(params?["PU"], contentId.uuidString.lowercased(), "PU parameter should be correct")
             XCTAssertEqual(params?["EI"], aureusOfferId, "EI parameter should be correct")
+            XCTAssertNotNil(params?["ECX"], "ECX parameter should be present")
 
             expectation.fulfill()
         })
