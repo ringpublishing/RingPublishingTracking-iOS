@@ -181,52 +181,6 @@ final class MediaEventsTests: XCTestCase {
         XCTAssertFalse(logs.contains { $0.contains("[MediaEvent]") })
     }
 
-    func testError_beforeStart_carriesThePassedMediaIdAndSessionStartNone() {
-        let session = recorder.makeSession(mediaType: .video)
-        let content = session.createMediaContent()
-
-        content.error(positionSec: 0, code: "NOSTREAM", message: "no stream", mediaId: "m9")
-
-        XCTAssertEqual(recorder.events.map { $0.eventParameters["event_type"] }, ["MEDIA_SESSION_START", "MEDIA_ERROR"])
-        XCTAssertNil(recorder.events[0].eventParameters["media_id"])
-        XCTAssertEqual(recorder.events[1].eventParameters["media_id"], "m9")
-    }
-
-    func testError_ofStartedContent_keepsTheIdOfItsStart() {
-        let session = recorder.makeSession(mediaType: .video)
-        let content = session.createMediaContent()
-        content.playingStart(MediaPlayingStartParameters(mediaId: "m1", durationSec: 100, mediaContentType: .main,
-                                                         playbackIntent: .autoplay, positionSec: 0))
-        content.pause(positionSec: 3, reason: .userAction)
-
-        content.error(positionSec: 3, code: "E1", message: "failure", mediaId: "m2")
-
-        XCTAssertEqual(recorder.events.last?.eventParameters["event_type"], "MEDIA_ERROR")
-        XCTAssertEqual(recorder.events.last?.eventParameters["media_id"], "m1")
-    }
-
-    func testError_afterPlayingEnd_takesThePassedMediaId() {
-        let session = recorder.makeSession(mediaType: .video)
-        let content = session.createMediaContent()
-        content.playingStart(MediaPlayingStartParameters(mediaId: "m1", durationSec: 100, mediaContentType: .main,
-                                                         playbackIntent: .autoplay, positionSec: 0))
-        content.playingEnd(positionSec: 4, reason: .naturalCompletion)
-
-        content.error(positionSec: 0, code: "E1", message: "failure", mediaId: "m2")
-
-        XCTAssertEqual(recorder.events.last?.eventParameters["media_id"], "m2")
-    }
-
-    func testError_withOversizedMediaId_warnsAndStillSends() {
-        let session = recorder.makeSession(mediaType: .video)
-        let content = session.createMediaContent()
-
-        content.error(positionSec: 0, code: "E1", message: "failure", mediaId: String(repeating: "x", count: 37))
-
-        XCTAssertEqual(recorder.events.last?.eventParameters["event_type"], "MEDIA_ERROR")
-        XCTAssertTrue(logs.contains { $0.contains("[MediaEvent]") && $0.contains("'media_id' has 37 characters") })
-    }
-
     func testIgnoredCall_isLoggedAndSendsNothing() {
         let session = recorder.makeSession(mediaType: .video)
         let content = session.createMediaContent()
@@ -413,6 +367,56 @@ final class MediaEventsTests: XCTestCase {
         XCTAssertEqual(reported.count, 2)
         XCTAssertTrue(reported.allSatisfy { $0.contains("Reporting generic event: VidEvent") })
         XCTAssertFalse(logs.contains { $0.contains("MediaEvent") })
+    }
+}
+
+// MARK: Error of a content that has not started
+extension MediaEventsTests {
+
+    func testError_beforeStart_carriesThePassedMediaIdAndSessionStartNone() {
+        let session = recorder.makeSession(mediaType: .video)
+        let content = session.createMediaContent()
+
+        content.error(positionSec: 0, code: "NOSTREAM", message: "no stream", mediaId: "m9")
+
+        XCTAssertEqual(recorder.events.map { $0.eventParameters["event_type"] }, ["MEDIA_SESSION_START", "MEDIA_ERROR"])
+        XCTAssertNil(recorder.events[0].eventParameters["media_id"])
+        XCTAssertEqual(recorder.events[1].eventParameters["media_id"], "m9")
+    }
+
+    func testError_ofStartedContent_keepsTheIdOfItsStart() {
+        let session = recorder.makeSession(mediaType: .video)
+        let content = session.createMediaContent()
+        content.playingStart(MediaPlayingStartParameters(mediaId: "m1", durationSec: 100, mediaContentType: .main,
+                                                         playbackIntent: .autoplay, positionSec: 0))
+        content.pause(positionSec: 3, reason: .userAction)
+
+        content.error(positionSec: 3, code: "E1", message: "failure", mediaId: "m2")
+
+        XCTAssertEqual(recorder.events.last?.eventParameters["event_type"], "MEDIA_ERROR")
+        XCTAssertEqual(recorder.events.last?.eventParameters["media_id"], "m1")
+    }
+
+    func testError_afterPlayingEnd_takesThePassedMediaId() {
+        let session = recorder.makeSession(mediaType: .video)
+        let content = session.createMediaContent()
+        content.playingStart(MediaPlayingStartParameters(mediaId: "m1", durationSec: 100, mediaContentType: .main,
+                                                         playbackIntent: .autoplay, positionSec: 0))
+        content.playingEnd(positionSec: 4, reason: .naturalCompletion)
+
+        content.error(positionSec: 0, code: "E1", message: "failure", mediaId: "m2")
+
+        XCTAssertEqual(recorder.events.last?.eventParameters["media_id"], "m2")
+    }
+
+    func testError_withOversizedMediaId_warnsAndStillSends() {
+        let session = recorder.makeSession(mediaType: .video)
+        let content = session.createMediaContent()
+
+        content.error(positionSec: 0, code: "E1", message: "failure", mediaId: String(repeating: "x", count: 37))
+
+        XCTAssertEqual(recorder.events.last?.eventParameters["event_type"], "MEDIA_ERROR")
+        XCTAssertTrue(logs.contains { $0.contains("[MediaEvent]") && $0.contains("'media_id' has 37 characters") })
     }
 }
 
