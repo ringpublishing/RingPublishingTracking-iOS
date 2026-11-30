@@ -84,14 +84,6 @@ public final class MediaContent {
 
             mode = .playing
 
-            if !isAd {
-                playback.adId = nil
-                playback.adCampaignId = nil
-                playback.adCreativeId = nil
-                playback.adSlot = nil
-                playback.relatedMediaId = nil
-            }
-
             playback.durationSec = durationSec
             playback.mediaContentType = parameters.mediaContentType
             playback.mediaId = parameters.mediaId
