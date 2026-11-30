@@ -286,13 +286,19 @@ public final class MediaContent {
     ///   - code: Error code (1 to 8 characters)
     ///   - message: Error message (1 to 1024 characters)
     ///   - userEngaged: Whether the user is engaged. When nil the previous value is kept.
-    public func error(positionSec: Double, code: String, message: String, userEngaged: Bool? = nil) {
+    ///   - mediaId: Id of the content that failed before its start (1 to 36 characters). Used only while the content is
+    ///     not started, a started content carries the id of its `playingStart`.
+    public func error(positionSec: Double, code: String, message: String, userEngaged: Bool? = nil, mediaId: String? = nil) {
         session.transact {
             guard isIn(.initialized, .playing, .paused) else { return ignored("error") }
 
             MediaValidation.text(code, field: "error_code", method: "error", min: 1, max: 8)
             MediaValidation.text(message, field: "error_message", method: "error", min: 1, max: 1024)
 
+            if let mediaId = mediaId, isIn(.initialized) {
+                MediaValidation.text(mediaId, field: "media_id", method: "error", min: 1, max: 36)
+                playback.mediaId = mediaId
+            }
             playback.userEngaged = userEngaged ?? playback.userEngaged
             send(.error, positionSec: position(positionSec, "error"), errorCode: code, errorMessage: message)
         }
