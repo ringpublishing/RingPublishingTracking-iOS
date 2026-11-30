@@ -297,6 +297,12 @@ public final class MediaContent {
 
             if let mediaId = mediaId, isIn(.initialized) {
                 MediaValidation.text(mediaId, field: "media_id", method: "error", min: 1, max: 36)
+                if mediaId != playback.mediaId {
+                    // Another item than the one that ended: none of its fields describe this one.
+                    playback = MediaPlaybackState(monetizationType: playback.monetizationType,
+                                                  subscriptionTier: playback.subscriptionTier,
+                                                  userEngaged: playback.userEngaged)
+                }
                 playback.mediaId = mediaId
             }
             playback.userEngaged = userEngaged ?? playback.userEngaged

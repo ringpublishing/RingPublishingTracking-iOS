@@ -409,6 +409,22 @@ extension MediaEventsTests {
         XCTAssertEqual(recorder.events.last?.eventParameters["media_id"], "m2")
     }
 
+    func testError_afterPlayingEndOfAnotherItem_carriesNoneOfItsFields() {
+        let session = recorder.makeSession(mediaType: .video)
+        let content = session.createMediaContent()
+        content.playingStart(MediaPlayingStartParameters(mediaId: "m1", durationSec: 100, mediaContentType: .main,
+                                                         playbackIntent: .autoplay, positionSec: 0))
+        content.playingEnd(positionSec: 4, reason: .naturalCompletion)
+
+        content.error(positionSec: 0, code: "E1", message: "failure", mediaId: "m2")
+
+        let error = recorder.events.last?.eventParameters
+        XCTAssertEqual(error?["media_id"], "m2")
+        XCTAssertNil(error?["duration_sec"])
+        XCTAssertNil(error?["media_content_type"])
+        XCTAssertNil(error?["playback_intent"])
+    }
+
     func testError_withOversizedMediaId_warnsAndStillSends() {
         let session = recorder.makeSession(mediaType: .video)
         let content = session.createMediaContent()
