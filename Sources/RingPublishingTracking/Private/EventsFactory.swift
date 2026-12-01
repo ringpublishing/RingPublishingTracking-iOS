@@ -208,6 +208,34 @@ final class EventsFactory {
                      eventParameters: parameters)
     }
 
+    /// Appends 'Aureus' parameters (EI and ECX) to given click event
+    ///
+    /// - Parameters:
+    ///   - event: Click event to which parameters should be appended
+    ///   - aureusClickData: Clicked 'Aureus' teaser (its offer id is sent as 'EI' and teaser id as part of 'ECX')
+    ///   and 'Aureus' event context (sent as 'ECX')
+    /// - Returns: Event with appended 'Aureus' parameters
+    func appendAureusClickParameters(to event: Event, aureusClickData: AureusClickData?) -> Event {
+        guard let aureusClickData = aureusClickData else { return event }
+
+        var parameters = event.eventParameters
+
+        if let aureusOfferId = aureusClickData.teaser.offerId {
+            parameters["EI"] = aureusOfferId
+        }
+
+        var updatedContext = aureusClickData.eventContext
+        updatedContext.teaserId = aureusClickData.teaser.teaserId
+
+        if let ecxParameter = updatedContext.ecxParameter {
+            parameters["ECX"] = ecxParameter
+        }
+
+        return Event(analyticsSystemName: event.analyticsSystemName,
+                     eventName: event.eventName,
+                     eventParameters: parameters)
+    }
+
     func createAureusDeboostingEvent(for teasers: [AureusTeaser], strategy: AureusDeboostingStrategy) -> Event {
         let eventDictionary: [String: AnyHashable] = [
             "type": "deboosting",

@@ -35,26 +35,6 @@ public extension RingPublishingTracking {
         }
     }
 
-    /// Reports 'Aureus' click event which leads to content page
-    ///
-    /// - Parameters:
-    ///   - selectedElementName: String
-    ///   - publicationUrl: URL
-    ///   - teaser: AureusTeaser
-    ///   - eventContext: AureusEventContext
-    func reportContentClick(selectedElementName: String,
-                            publicationUrl: URL,
-                            teaser: AureusTeaser,
-                            eventContext: AureusEventContext) {
-        let logData = "'\(selectedElementName)' and publication url: '\(publicationUrl.absoluteString)'"
-        Logger.log("Reporting 'Aureus' content click event for element named: \(logData)")
-
-        reportNewContentClick(selectedElementName: selectedElementName,
-                              publicationUrl: publicationUrl,
-                              teaser: teaser,
-                              eventContext: eventContext)
-    }
-
     /// Report 'Aureus' deboosting event
     ///
     /// - Parameters:
@@ -94,34 +74,6 @@ private extension RingPublishingTracking {
 
     func reportNewAureusOffersImpression(for teasers: [AureusTeaser], eventContext: AureusEventContext) {
         let event = eventsFactory.createAureusImpressionEvent(for: teasers, eventContext: eventContext)
-        reportEvents([event])
-    }
-
-    func reportNewContentClick(selectedElementName: String,
-                               publicationUrl: URL,
-                               teaser: AureusTeaser,
-                               eventContext: AureusEventContext) {
-        let clickEvent = eventsFactory.createClickEvent(selectedElementName: selectedElementName,
-                                                        publicationUrl: publicationUrl,
-                                                        contentIdentifier: teaser.contentId)
-
-        var parameters = clickEvent.eventParameters
-
-        if let aureusOfferId = teaser.offerId {
-            parameters["EI"] = aureusOfferId
-        }
-
-        var updatedContext = eventContext
-        updatedContext.teaserId = teaser.teaserId
-
-        if let ecxParameter = updatedContext.ecxParameter {
-            parameters["ECX"] = ecxParameter
-        }
-
-        let event = Event(analyticsSystemName: clickEvent.analyticsSystemName,
-                          eventName: clickEvent.eventName,
-                          eventParameters: parameters)
-
         reportEvents([event])
     }
 }

@@ -32,38 +32,29 @@ public extension RingPublishingTracking {
 
     /// Reports click event which leads to content page
     ///
-    /// - Parameters:
-    ///   - selectedElementName: String
-    ///   - publicationUrl: URL
-    ///   - contentId: String
-    func reportContentClick(selectedElementName: String, publicationUrl: URL, contentId: String) {
-        let logData = "'\(selectedElementName)' and publication url: '\(publicationUrl.absoluteString)'"
-        Logger.log("Reporting content click event for element named: \(logData)")
-
-        let event = eventsFactory.createClickEvent(selectedElementName: selectedElementName,
-                                                   publicationUrl: publicationUrl,
-                                                   contentIdentifier: contentId)
-        reportEvents([event])
-    }
-
-    /// Reports click event with click context which leads to content page
+    /// - When the clicked element comes from an 'Aureus' recommendation, pass `aureusClickData`
+    ///   so the 'Aureus' parameters are attached to the click event.
     ///
     /// - Parameters:
-    ///   - selectedElementName: String
-    ///   - clickContext: String
-    ///   - publicationUrl: URL
-    ///   - contentId: String
+    ///   - selectedElementName: Name of the element that user clicked
+    ///   - publicationUrl: Url of content
+    ///   - contentId: Content identifier in source system (CMS)
+    ///   - clickContext: Optional context of the click, e.g. section code
+    ///   - aureusClickData: Optional 'Aureus' teaser and event context of the clicked recommendation
     func reportContentClick(selectedElementName: String,
-                            clickContext: String,
                             publicationUrl: URL,
-                            contentId: String) {
-        let logData = "'\(selectedElementName)', click context: '\(clickContext)' and publication url: '\(publicationUrl.absoluteString)'"
+                            contentId: String,
+                            clickContext: String? = nil,
+                            aureusClickData: AureusClickData? = nil) {
+        let clickContextLog = clickContext.map { ", click context: '\($0)'" } ?? ""
+        let logData = "'\(selectedElementName)'\(clickContextLog) and publication url: '\(publicationUrl.absoluteString)'"
         Logger.log("Reporting content click event for element named: \(logData)")
 
-        let event = eventsFactory.createClickEvent(selectedElementName: selectedElementName,
-                                                   publicationUrl: publicationUrl,
-                                                   contentIdentifier: contentId,
-                                                   clickContext: clickContext)
+        let clickEvent = eventsFactory.createClickEvent(selectedElementName: selectedElementName,
+                                                        publicationUrl: publicationUrl,
+                                                        contentIdentifier: contentId,
+                                                        clickContext: clickContext)
+        let event = eventsFactory.appendAureusClickParameters(to: clickEvent, aureusClickData: aureusClickData)
         reportEvents([event])
     }
 
