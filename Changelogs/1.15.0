@@ -1,25 +1,15 @@
-1.15.0 Release notes (2026-11-30)
+1.15.0 Release notes (2026-12-01)
 ================================
 
 Improvements to the 'RingPublishingTracking' module.
 
 ### Changes
 
-* Added 'createMediaSession(mediaType:playerVariant:)'
-    - reports the new 'MediaEvent' for video, audio and TTS players through 'MediaSession' and 'MediaContent'
-    - 'MediaSession' owns 'media_session_id', 'event_ordinal' and the state carried between events
-* 'MediaEvent' carries 'user_type' = 'subscriber' while 'updateActiveSubscriber(true)' is in effect, read when each event is created, and no 'user_type' otherwise
-* 'MediaContent.error(positionSec:code:message:userEngaged:mediaId:)' takes an optional 'mediaId' for a content that failed before its start, so its 'MEDIA_ERROR' carries 'media_id'
-    - a started content keeps the id of its 'playingStart'
-    - after 'playingEnd' another id drops the ended item's fields from the error
-* Deprecated 'reportVideoEvent(_:videoMetadata:videoState:)' and 'reportAudioEvent(audioEvent:audioMetadata:audioState:)'
-    - both still send the legacy 'VidEvent' and behave as before
-    - use 'createMediaSession(mediaType:playerVariant:)' to report 'MediaEvent'
-* 'MediaEvent' keeps the page identifiers of the screen where the playback started
-    - events of a 'MediaContent' carry the 'IP' and 'IV' sent with its 'MEDIA_PLAYING_START', also after a page view was reported
-    - audio which keeps playing while the user moves between screens stays one playback
-* Fixed events reported while a request was in flight waiting for the next reported event
-    - the send left pending by the in-flight request is retried from its network callback, and when 'postInterval' had not passed yet, the retry scheduled a run loop timer on the callback's thread, which never fired
-    - every later delayed send was then taken as already scheduled, so for the rest of the app session such events went out only with the next reported event, and the last events of a session stayed in the queue
-    - the delayed send now fires on the main queue whichever thread schedules it, 'postInterval' after it is scheduled
-    - the delayed send now also fires while the user scrolls, because the old run loop timer, armed on the main thread, waited in the default mode until the scroll ended
+* Added new model - 'AureusClickData', which holds 'AureusTeaser' and 'AureusEventContext' of a clicked Aureus recommendation
+* Unified 'reportContentClick' into a single method:
+    - signature: 'reportContentClick(selectedElementName:publicationUrl:contentId:clickContext:aureusClickData:)', where 'clickContext' and 'aureusClickData' are optional (default 'nil')
+    - replaces both previous content click variants and the Aureus content click variant
+    - Aureus click parameters ('EI', 'ECX') are added to the content click when 'aureusClickData' is passed
+    - click context can now be combined with Aureus data
+* Removed 'reportContentClick(selectedElementName:clickContext:publicationUrl:contentId:)' method. Migration: 'clickContext' is now passed after 'contentId'
+* Removed Aureus 'reportContentClick(selectedElementName:publicationUrl:teaser:eventContext:)' method. Migration: pass 'contentId' explicitly (previously taken from 'teaser.contentId') and 'aureusClickData: AureusClickData(teaser: teaser, eventContext: eventContext)'

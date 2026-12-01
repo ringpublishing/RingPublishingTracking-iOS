@@ -88,29 +88,41 @@ extension ListViewController: UITableViewDelegate {
         // Report content click event
 
         let selectedArticle = sampleArticleData[indexPath.row]
+        let teaser = AureusTeaser(teaserId: "teaserId", offerId: "offerId", contentId: selectedArticle.contentId)
+        let aureusEventContext = AureusEventContext(variantUuid: "4f37f85f-a8ad-4e6c-a426-5a42fce67ecc",
+                                                    batchId: "g9fewcisss",
+                                                    recommendationId: "a5uam4ufuu",
+                                                    segmentId: "uuid_word2vec_artemis_id_bisect_50_10.8",
+                                                    impressionEventType: "AUREUS_IMPRESSION_EVENT_AND_USER_ACTION")
+
+        // Content click of an Aureus recommendation
+
         RingPublishingTracking.shared.reportContentClick(selectedElementName: selectedArticle.title,
                                                          publicationUrl: selectedArticle.publicationUrl,
-                                                         contentId: selectedArticle.contentId)
+                                                         contentId: selectedArticle.contentId,
+                                                         aureusClickData: AureusClickData(teaser: teaser,
+                                                                                          eventContext: aureusEventContext))
 
         // Content click can also be reported with additional click context, e.g. section code
 
         RingPublishingTracking.shared.reportContentClick(selectedElementName: selectedArticle.title,
-                                                         clickContext: "selected_for_you",
                                                          publicationUrl: selectedArticle.publicationUrl,
-                                                         contentId: selectedArticle.contentId)
+                                                         contentId: selectedArticle.contentId,
+                                                         clickContext: "selected_for_you")
 
-        // Report content click using new event type for Aureus
+        // Click context and Aureus data can be combined in a single click
 
-        let teaser = AureusTeaser(teaserId: "teaserId", offerId: "offerId", contentId: selectedArticle.contentId)
-        let contextNew = AureusEventContext(variantUuid: "4f37f85f-a8ad-4e6c-a426-5a42fce67ecc",
-                                            batchId: "g9fewcisss",
-                                            recommendationId: "a5uam4ufuu",
-                                            segmentId: "uuid_word2vec_artemis_id_bisect_50_10.8",
-                                            impressionEventType: "AUREUS_IMPRESSION_EVENT")
+        let aureusEventContextNew = AureusEventContext(variantUuid: aureusEventContext.variantUuid,
+                                                       batchId: aureusEventContext.batchId,
+                                                       recommendationId: aureusEventContext.recommendationId,
+                                                       segmentId: aureusEventContext.segmentId,
+                                                       impressionEventType: "AUREUS_IMPRESSION_EVENT")
 
         RingPublishingTracking.shared.reportContentClick(selectedElementName: selectedArticle.title,
                                                          publicationUrl: selectedArticle.publicationUrl,
-                                                         teaser: teaser,
-                                                         eventContext: contextNew)
+                                                         contentId: selectedArticle.contentId,
+                                                         clickContext: "selected_for_you",
+                                                         aureusClickData: AureusClickData(teaser: teaser,
+                                                                                          eventContext: aureusEventContextNew))
     }
 }
