@@ -212,22 +212,23 @@ final class EventsFactory {
     ///
     /// - Parameters:
     ///   - event: Click event to which parameters should be appended
-    ///   - teaser: Clicked 'Aureus' teaser, its offer id is sent as 'EI' and teaser id as part of 'ECX'
-    ///   - eventContext: 'Aureus' event context, sent as 'ECX'
+    ///   - aureusClickData: Clicked 'Aureus' teaser (its offer id is sent as 'EI' and teaser id as part of 'ECX')
+    ///   and 'Aureus' event context (sent as 'ECX')
     /// - Returns: Event with appended 'Aureus' parameters
-    func appendAureusClickParameters(to event: Event, teaser: AureusTeaser?, eventContext: AureusEventContext?) -> Event {
+    func appendAureusClickParameters(to event: Event, aureusClickData: AureusClickData?) -> Event {
+        guard let aureusClickData = aureusClickData else { return event }
+
         var parameters = event.eventParameters
 
-        if let aureusOfferId = teaser?.offerId {
+        if let aureusOfferId = aureusClickData.teaser.offerId {
             parameters["EI"] = aureusOfferId
         }
 
-        if var updatedContext = eventContext {
-            updatedContext.teaserId = teaser?.teaserId
+        var updatedContext = aureusClickData.eventContext
+        updatedContext.teaserId = aureusClickData.teaser.teaserId
 
-            if let ecxParameter = updatedContext.ecxParameter {
-                parameters["ECX"] = ecxParameter
-            }
+        if let ecxParameter = updatedContext.ecxParameter {
+            parameters["ECX"] = ecxParameter
         }
 
         return Event(analyticsSystemName: event.analyticsSystemName,

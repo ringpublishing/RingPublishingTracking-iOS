@@ -291,8 +291,8 @@ extension EventsFactoryTests {
 
         // When
         let event = factory.appendAureusClickParameters(to: sampleBaseClickEvent(factory: factory),
-                                                        teaser: sampleClickTeaser,
-                                                        eventContext: context)
+                                                        aureusClickData: AureusClickData(teaser: sampleClickTeaser,
+                                                                                         eventContext: context))
         let params = event.eventParameters
 
         // Then
@@ -307,29 +307,15 @@ extension EventsFactoryTests {
         XCTAssertNil(context.teaserId, "Passed context must not be mutated")
     }
 
-    func testAppendAureusClickParameters_teaserOnlyProvided_onlyEIAdded() {
+    func testAppendAureusClickParameters_teaserWithoutIdsProvided_onlyECXAddedWithoutTeaserId() {
         // Given
         let factory = EventsFactory()
+        let teaser = AureusTeaser(teaserId: nil, offerId: nil, contentId: "contentId")
 
         // When
         let event = factory.appendAureusClickParameters(to: sampleBaseClickEvent(factory: factory),
-                                                        teaser: sampleClickTeaser,
-                                                        eventContext: nil)
-        let params = event.eventParameters
-
-        // Then
-        XCTAssertEqual(params["EI"], sampleClickTeaser.offerId, "EI should be correct")
-        XCTAssertNil(params["ECX"], "ECX should be empty")
-    }
-
-    func testAppendAureusClickParameters_contextOnlyProvided_onlyECXAddedWithoutTeaserId() {
-        // Given
-        let factory = EventsFactory()
-
-        // When
-        let event = factory.appendAureusClickParameters(to: sampleBaseClickEvent(factory: factory),
-                                                        teaser: nil,
-                                                        eventContext: sampleClickAureusEventContext())
+                                                        aureusClickData: AureusClickData(teaser: teaser,
+                                                                                         eventContext: sampleClickAureusEventContext()))
         let params = event.eventParameters
 
         // Then
@@ -343,7 +329,7 @@ extension EventsFactoryTests {
         let baseEvent = sampleBaseClickEvent(factory: factory)
 
         // When
-        let event = factory.appendAureusClickParameters(to: baseEvent, teaser: nil, eventContext: nil)
+        let event = factory.appendAureusClickParameters(to: baseEvent, aureusClickData: nil)
 
         // Then
         XCTAssertEqual(event.eventParameters, baseEvent.eventParameters, "Parameters should be unchanged")

@@ -89,8 +89,7 @@ class AureusTests: XCTestCase {
         RingPublishingTracking.shared.reportContentClick(selectedElementName: selectedElementName,
                                                          publicationUrl: publicationUrl,
                                                          contentId: contentId.uuidString,
-                                                         aureusTeaser: teaser,
-                                                         aureusEventContext: context)
+                                                         aureusClickData: AureusClickData(teaser: teaser, eventContext: context))
 
         // Then
         DispatchQueue.main.asyncAfter(deadline: .now() + 3, execute: {

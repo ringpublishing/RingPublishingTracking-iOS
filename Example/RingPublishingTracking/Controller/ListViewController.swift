@@ -100,8 +100,8 @@ extension ListViewController: UITableViewDelegate {
         RingPublishingTracking.shared.reportContentClick(selectedElementName: selectedArticle.title,
                                                          publicationUrl: selectedArticle.publicationUrl,
                                                          contentId: selectedArticle.contentId,
-                                                         aureusTeaser: teaser,
-                                                         aureusEventContext: aureusEventContext)
+                                                         aureusClickData: AureusClickData(teaser: teaser,
+                                                                                          eventContext: aureusEventContext))
 
         // Content click can also be reported with additional click context, e.g. section code
 
@@ -122,7 +122,7 @@ extension ListViewController: UITableViewDelegate {
                                                          publicationUrl: selectedArticle.publicationUrl,
                                                          contentId: selectedArticle.contentId,
                                                          clickContext: "selected_for_you",
-                                                         aureusTeaser: teaser,
-                                                         aureusEventContext: aureusEventContextNew)
+                                                         aureusClickData: AureusClickData(teaser: teaser,
+                                                                                          eventContext: aureusEventContextNew))
     }
 }

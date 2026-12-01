@@ -32,7 +32,7 @@ public extension RingPublishingTracking {
 
     /// Reports click event which leads to content page
     ///
-    /// - When the clicked element comes from an 'Aureus' recommendation, pass `aureusTeaser` and `aureusEventContext`
+    /// - When the clicked element comes from an 'Aureus' recommendation, pass `aureusClickData`
     ///   so the 'Aureus' parameters are attached to the click event.
     ///
     /// - Parameters:
@@ -40,14 +40,12 @@ public extension RingPublishingTracking {
     ///   - publicationUrl: Url of content
     ///   - contentId: Content identifier in source system (CMS)
     ///   - clickContext: Optional context of the click, e.g. section code
-    ///   - aureusTeaser: Optional 'Aureus' teaser which was clicked
-    ///   - aureusEventContext: Optional 'Aureus' event context of the recommendation
+    ///   - aureusClickData: Optional 'Aureus' teaser and event context of the clicked recommendation
     func reportContentClick(selectedElementName: String,
                             publicationUrl: URL,
                             contentId: String,
                             clickContext: String? = nil,
-                            aureusTeaser: AureusTeaser? = nil,
-                            aureusEventContext: AureusEventContext? = nil) {
+                            aureusClickData: AureusClickData? = nil) {
         let clickContextLog = clickContext.map { ", click context: '\($0)'" } ?? ""
         let logData = "'\(selectedElementName)'\(clickContextLog) and publication url: '\(publicationUrl.absoluteString)'"
         Logger.log("Reporting content click event for element named: \(logData)")
@@ -56,9 +54,7 @@ public extension RingPublishingTracking {
                                                         publicationUrl: publicationUrl,
                                                         contentIdentifier: contentId,
                                                         clickContext: clickContext)
-        let event = eventsFactory.appendAureusClickParameters(to: clickEvent,
-                                                              teaser: aureusTeaser,
-                                                              eventContext: aureusEventContext)
+        let event = eventsFactory.appendAureusClickParameters(to: clickEvent, aureusClickData: aureusClickData)
         reportEvents([event])
     }
 
