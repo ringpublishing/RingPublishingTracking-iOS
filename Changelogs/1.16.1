@@ -1,0 +1,13 @@
+1.16.1 Release notes (2026-12-03)
+================================
+
+Improvements to the 'RingPublishingTracking' module.
+
+### Changes
+
+* Fixed events lost when the backend answered a send with a server error
+    - a 5xx response dropped the whole batch, also 'MEDIA_SESSION_START' and 'MEDIA_PLAYING_START', so the pipeline could not assemble the playback
+    - events now stay queued on a 5xx response and on a lost connection, as on Android, and only a 4xx response drops them
+* A failed send no longer repeats every 'postInterval' while the backend is unreachable
+    - the wait before the next attempt doubles with each failed send, from 1 s up to 60 s, and the queue retries on its own without waiting for a new event
+    - the first answer from the backend returns the queue to 'postInterval'

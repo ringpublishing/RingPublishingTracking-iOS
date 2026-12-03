@@ -23,6 +23,9 @@ final class EventsQueueManager {
     /// Last time the events has been sent to the server
     private var lastSentDate = Date(timeIntervalSince1970: TimeInterval(0))
 
+    /// Sends in a row that failed and kept their events. Each one doubles the wait before the next attempt.
+    private var failedSendsInRow = 0
+
     /// Delayed send. It fires on the main queue whichever thread schedules it, unlike a run loop `Timer`,
     /// which never fires when scheduled from the completion queue of a request.
     private var timer: DispatchSourceTimer?
@@ -69,12 +72,10 @@ extension EventsQueueManager {
             return false
         }
 
-        let intervalInSeconds = TimeInterval(Double(interval) / Double(1000))
-
         stateLock.lock()
         defer { stateLock.unlock() }
 
-        return Date() > lastSentDate.addingTimeInterval(intervalInSeconds)
+        return Date() > lastSentDate.addingTimeInterval(sendInterval(postInterval: interval))
     }
 
     /// Sets the last sent date for events to the current date and time
@@ -82,6 +83,31 @@ extension EventsQueueManager {
         stateLock.lock()
         lastSentDate = Date()
         stateLock.unlock()
+    }
+
+    /// Backs off after a send that kept its events and schedules the retry, so the queue drains without waiting for a new event
+    func backOffAfterFailedSend() {
+        stateLock.lock()
+        failedSendsInRow += 1
+        stateLock.unlock()
+
+        scheduleTimer()
+    }
+
+    /// Returns to the server's post interval once the backend answered
+    func resetSendBackoff() {
+        stateLock.lock()
+        failedSendsInRow = 0
+        stateLock.unlock()
+    }
+
+    /// The post interval, doubled for each failed send in a row up to `Constants.maxSendRetryInterval`. Call with `stateLock` held.
+    private func sendInterval(postInterval: Int) -> TimeInterval {
+        let interval = TimeInterval(Double(postInterval) / Double(1000))
+        guard failedSendsInRow > 0 else { return interval }
+
+        let backoff = max(interval, Constants.minSendRetryInterval) * pow(2, Double(min(failedSendsInRow - 1, 16)))
+        return min(backoff, Constants.maxSendRetryInterval)
     }
 }
 
@@ -129,9 +155,8 @@ extension EventsQueueManager {
             return
         }
 
-        let intervalInSeconds = TimeInterval(Double(interval) / Double(1000))
-
         stateLock.lock()
+        let intervalInSeconds = sendInterval(postInterval: interval)
         let isTimerScheduled = timer != nil
         if !isTimerScheduled {
             timer = makeTimer(firingAfter: intervalInSeconds)

@@ -28,6 +28,12 @@ struct Constants {
     /// Size limit of  body for single events request
     static let requestBodySizeLimit = UInt(1024 * 1024)
 
+    /// First wait in seconds before resending events after a failed send, for a post interval shorter than that
+    static let minSendRetryInterval: TimeInterval = 1
+
+    /// Longest wait in seconds between resends while the backend stays unreachable
+    static let maxSendRetryInterval: TimeInterval = 60
+
     /// Key for the tracking identifier in API
     static let trackingIdentifierKey = "eaUUID"
 
