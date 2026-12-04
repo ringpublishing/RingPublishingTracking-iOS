@@ -10,4 +10,4 @@ Improvements to the 'RingPublishingTracking' module.
     - events now stay queued on a 5xx response and on a lost connection, as on Android, and only a 4xx response drops them
 * A failed send no longer repeats every 'postInterval' while the backend is unreachable
     - the wait before the next attempt doubles with each failed send, from 1 s up to 60 s, and the queue retries on its own without waiting for a new event
-    - the first answer from the backend returns the queue to 'postInterval'
+    - the first answer from the backend returns the queue to 'postInterval', also for events queued while that answer was on its way

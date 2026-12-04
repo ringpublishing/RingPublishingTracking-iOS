@@ -94,11 +94,23 @@ extension EventsQueueManager {
         scheduleTimer()
     }
 
-    /// Returns to the server's post interval once the backend answered
+    /// Returns to the server's post interval once the backend answered. A timer set for the backed-off wait
+    /// is moved to the post interval, so events queued during the retry do not wait for the old backoff.
     func resetSendBackoff() {
         stateLock.lock()
+        let backedOffTimer = failedSendsInRow > 0 ? timer : nil
         failedSendsInRow = 0
+        if backedOffTimer != nil {
+            timer = nil
+        }
         stateLock.unlock()
+
+        guard let backedOffTimer else { return }
+
+        backedOffTimer.cancel()
+        if !events.allElements.isEmpty {
+            scheduleTimer()
+        }
     }
 
     /// The post interval, doubled for each failed send in a row up to `Constants.maxSendRetryInterval`. Call with `stateLock` held.

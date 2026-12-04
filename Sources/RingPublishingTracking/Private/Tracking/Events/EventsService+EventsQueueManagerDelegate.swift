@@ -51,8 +51,8 @@ private extension EventsService {
             switch result {
             case .success(let response):
                 self?.eventsQueueManager.events.removeItems(body.events)
-                self?.eventsQueueManager.resetSendBackoff()
                 self?.storePostInterval(response.postInterval)
+                self?.eventsQueueManager.resetSendBackoff()
             case .failure(.responseError(let statusCode)) where (400...499).contains(statusCode):
                 Logger.log("The request to send events was incorrect. Skipping those events.", level: .info)
                 self?.eventsQueueManager.events.removeItems(body.events)

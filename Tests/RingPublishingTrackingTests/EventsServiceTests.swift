@@ -323,49 +323,6 @@ class EventsServiceTests: XCTestCase {
                        "Events should remain queued when the request fails for a reason other than a bad response status code")
     }
 
-    func testSendEvents_serverErrorStatusCode_eventsRemainInQueueForRetry() throws {
-        // Given
-        let sessionMock = NetworkSessionMock()
-        sessionMock.data = Data()
-        sessionMock.response = httpResponse(statusCode: 503)
-
-        let service = try readyService(storage: validIdentityStorage(postInterval: 500), session: sessionMock)
-
-        // When
-        service.addEvents([Event.smallEvent()])
-
-        // Then
-        XCTAssertEqual(service.eventsQueueManager.events.allElements.count, 1,
-                       "A server error says nothing about the events, so they should wait for a retry")
-    }
-
-    func testSendEvents_failedSend_nextSendWaitsLongerThanPostInterval() throws {
-        // Given
-        let sessionMock = ManualNetworkSessionMock()
-        let service = try readyService(storage: validIdentityStorage(postInterval: 0), session: sessionMock)
-        service.addEvents([Event.smallEvent()])
-
-        // When
-        sessionMock.completeOldestPendingRequest(response: httpResponse(statusCode: 500))
-        service.addEvents([Event.smallEvent()])
-
-        // Then
-        XCTAssertEqual(sessionMock.callCount, 1, "A new event right after a failed send should not resend the queue at once")
-        XCTAssertFalse(service.eventsQueueManager.canSendEvents(), "The queue should back off after a failed send")
-    }
-
-    func testSendEvents_backendAnswersAfterFailedSend_postIntervalIsRestored() throws {
-        // Given
-        let service = try readyService(storage: validIdentityStorage(postInterval: 0), session: NetworkSessionMock())
-        service.eventsQueueManager.backOffAfterFailedSend()
-
-        // When
-        service.eventsQueueManager.resetSendBackoff()
-
-        // Then
-        XCTAssertTrue(service.eventsQueueManager.canSendEvents(), "An answer from the backend should return the queue to the post interval")
-    }
-
     func testSendEvents_firstSendInFlight_triggersExactlyOneRequest() throws {
         // Given
         let sessionMock = ManualNetworkSessionMock()
@@ -528,7 +485,7 @@ extension EventsServiceTests {
 }
 
 // MARK: Helpers
-private extension EventsServiceTests {
+extension EventsServiceTests {
 
     /// Storage with valid identity data so `checkIfIdentityRequestShouldBePerformed` calls `sendEvents` directly,
     /// without going through the (unrelated) identify/vendor-id retry flow.
