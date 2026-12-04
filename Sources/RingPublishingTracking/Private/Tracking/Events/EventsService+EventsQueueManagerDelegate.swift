@@ -52,14 +52,15 @@ private extension EventsService {
             case .success(let response):
                 self?.eventsQueueManager.events.removeItems(body.events)
                 self?.storePostInterval(response.postInterval)
-            case .failure(let error):
-                switch error {
-                case .responseError:
-                    Logger.log("The request to send events was incorrect. Skipping those events.", level: .info)
-                    self?.eventsQueueManager.events.removeItems(body.events)
-                default:
-                    break
-                }
+                self?.eventsQueueManager.resetSendBackoff()
+            case .failure(.responseError(let statusCode)) where (400...499).contains(statusCode):
+                Logger.log("The request to send events was incorrect. Skipping those events.", level: .info)
+                self?.eventsQueueManager.events.removeItems(body.events)
+                self?.eventsQueueManager.resetSendBackoff()
+            case .failure:
+                // A server error or a lost connection says nothing about the events, so they wait for the retry, as on Android
+                Logger.log("Events were not sent. Keeping them for a retry.", level: .info)
+                self?.eventsQueueManager.backOffAfterFailedSend()
             }
 
             self?.onSendEventsFinished()

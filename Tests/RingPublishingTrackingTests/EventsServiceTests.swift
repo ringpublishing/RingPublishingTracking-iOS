@@ -485,7 +485,7 @@ extension EventsServiceTests {
 }
 
 // MARK: Helpers
-private extension EventsServiceTests {
+extension EventsServiceTests {
 
     /// Storage with valid identity data so `checkIfIdentityRequestShouldBePerformed` calls `sendEvents` directly,
     /// without going through the (unrelated) identify/vendor-id retry flow.
