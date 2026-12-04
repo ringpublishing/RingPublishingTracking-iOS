@@ -58,6 +58,18 @@ extension EventsServiceTests {
         XCTAssertEqual(sessionMock.callCount, 2, "The kept events should be resent after the backoff without a new event")
     }
 
+    func testSendEvents_postIntervalLongerThanBackoffLimit_failedSendWaitsThePostInterval() throws {
+        // Given
+        let service = try readyService(storage: validIdentityStorage(postInterval: 120_000), session: NetworkSessionMock())
+
+        // When
+        service.eventsQueueManager.backOffAfterFailedSend()
+
+        // Then
+        XCTAssertEqual(service.eventsQueueManager.sendInterval(postInterval: 120_000), 120,
+                       "The wait after a failed send should not drop below the post interval")
+    }
+
     func testSendEvents_backendAnswersAfterFailedSend_postIntervalIsRestored() throws {
         // Given
         let sessionMock = ManualNetworkSessionMock()

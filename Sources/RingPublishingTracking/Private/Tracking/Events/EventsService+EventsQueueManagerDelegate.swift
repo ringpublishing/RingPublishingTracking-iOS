@@ -58,7 +58,8 @@ private extension EventsService {
                 self?.eventsQueueManager.events.removeItems(body.events)
                 self?.eventsQueueManager.resetSendBackoff()
             case .failure:
-                // A server error or a lost connection says nothing about the events, so they wait for the retry, as on Android
+                // A server error or a lost connection says nothing about the events, so they wait for the retry, as on Android.
+                // No limit of attempts: the backend answers a malformed event with 4xx, so a 5xx is an outage, not the batch.
                 Logger.log("Events were not sent. Keeping them for a retry.", level: .info)
                 self?.eventsQueueManager.backOffAfterFailedSend()
             }

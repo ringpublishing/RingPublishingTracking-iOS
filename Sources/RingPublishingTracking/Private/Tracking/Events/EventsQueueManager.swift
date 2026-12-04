@@ -113,13 +113,14 @@ extension EventsQueueManager {
         }
     }
 
-    /// The post interval, doubled for each failed send in a row up to `Constants.maxSendRetryInterval`. Call with `stateLock` held.
-    private func sendInterval(postInterval: Int) -> TimeInterval {
+    /// The post interval, doubled for each failed send in a row up to `Constants.maxSendRetryInterval`, never below the post
+    /// interval. Call with `stateLock` held.
+    func sendInterval(postInterval: Int) -> TimeInterval {
         let interval = TimeInterval(Double(postInterval) / Double(1000))
         guard failedSendsInRow > 0 else { return interval }
 
         let backoff = max(interval, Constants.minSendRetryInterval) * pow(2, Double(min(failedSendsInRow - 1, 16)))
-        return min(backoff, Constants.maxSendRetryInterval)
+        return max(interval, min(backoff, Constants.maxSendRetryInterval))
     }
 }
 
