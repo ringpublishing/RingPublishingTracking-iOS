@@ -496,6 +496,22 @@ class DecoratorTests: XCTestCase {
         XCTAssertEqual(params["RDLC"], expectedBase64, "RDLC should contain variant.external")
     }
 
+    func testParameters_clientDecoratorUpdatedWithKeyAndValueAtLengthLimit_rdlcContainsVariant() {
+        // Given
+        let decorator = ClientDecorator(testData: false)
+        let key = String(repeating: "k", count: 30)
+        let value = String(repeating: "v", count: 30)
+
+        // When
+        decorator.updateVariantExternalParameters([key: value])
+        let rdlc = decorator.parameters["RDLC"] as? String
+        let decoded = rdlc.flatMap { Data(base64Encoded: $0) }.flatMap { String(data: $0, encoding: .utf8) }
+
+        // Then
+        XCTAssertEqual(decoded, "{\"client\":{\"type\":\"native_app\"},\"variant\":{\"external\":{\"\(key)\":\"\(value)\"}}}",
+                       "RDLC should accept a 30 character key and value")
+    }
+
     func testParameters_clientDecoratorUpdatedWithTooManyVariantExternalKeys_parametersAreRejected() {
         // Given
         let decorator = ClientDecorator(testData: false)
@@ -514,10 +530,10 @@ class DecoratorTests: XCTestCase {
         let decorator = ClientDecorator(testData: false)
 
         // When / Then
-        decorator.updateVariantExternalParameters(["a_key_too_long_here": "v"])
+        decorator.updateVariantExternalParameters(["a_key_that_is_far_too_long_to_pass": "v"])
         XCTAssertEqual(decorator.parameters["RDLC"], "eyJjbGllbnQiOnsidHlwZSI6Im5hdGl2ZV9hcHAifX0=", "RDLC should reject too long key")
 
-        decorator.updateVariantExternalParameters(["k": "a_value_too_long_here"])
+        decorator.updateVariantExternalParameters(["k": "a_value_that_is_far_too_long_to_pass"])
         XCTAssertEqual(decorator.parameters["RDLC"], "eyJjbGllbnQiOnsidHlwZSI6Im5hdGl2ZV9hcHAifX0=", "RDLC should reject too long value")
     }
 

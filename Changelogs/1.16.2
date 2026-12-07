@@ -1,0 +1,10 @@
+1.16.2 Release notes (2026-12-07)
+================================
+
+Improvements to the 'RingPublishingTracking' module.
+
+### Changes
+
+* Raised the length limit of 'variant.external' keys and values reported inside 'RDLC' from 10 to 30 characters
+    - a key or value over 10 characters made 'updateVariantExternalParameters' reject the whole update, so 'RDLC' kept the previous parameters without the variant
+    - the limit of 10 keys does not change
