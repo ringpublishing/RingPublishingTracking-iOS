@@ -10,7 +10,7 @@ import Foundation
 final class ClientDecorator: Decorator {
 
     private static let maxVariantExternalParametersCount = 10
-    private static let maxVariantExternalParameterLength = 10
+    private static let maxVariantExternalParameterLength = 30
 
     private let tracking: ClientTracking?
 
@@ -37,7 +37,7 @@ final class ClientDecorator: Decorator {
 
 extension ClientDecorator {
 
-    /// Sets `variant.external` keys reported inside `RDLC`; rejected (unchanged) over 10 keys or 10 chars each.
+    /// Sets `variant.external` keys reported inside `RDLC`; rejected (unchanged) over 10 keys or 30 chars each.
     func updateVariantExternalParameters(_ parameters: [String: String]) {
         guard isValidVariantExternalParameters(parameters) else {
             Logger.log("""

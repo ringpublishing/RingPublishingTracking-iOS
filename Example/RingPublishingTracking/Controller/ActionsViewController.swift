@@ -150,7 +150,7 @@ class ActionsViewController: UIViewController, PagerViewController, TraceableScr
 
     @IBAction func onUpdateVariantExternalParametersActionTouch(_ sender: Any) {
         // You can attach custom `variant.external` parameters (e.g. A/B test variant info) reported in RDLC
-        // Maximum 10 keys, each key and value limited to 10 characters - if exceeded, the update is rejected
+        // Maximum 10 keys, each key and value limited to 30 characters - if exceeded, the update is rejected
 
         RingPublishingTracking.shared.updateVariantExternalParameters(["abTest": "variantA", "flavor": "premium"])
 

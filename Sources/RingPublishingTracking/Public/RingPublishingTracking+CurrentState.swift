@@ -61,7 +61,7 @@ public extension RingPublishingTracking {
         eventsService?.updateApplicationAdvertisementSite(applicationAdvertisementSite: currentAdvertisementSite)
     }
 
-    /// Update `variant.external` parameters reported inside `RDLC`; rejected (unchanged) over 10 keys or 10 chars each.
+    /// Update `variant.external` parameters reported inside `RDLC`; rejected (unchanged) over 10 keys or 30 chars each.
     func updateVariantExternalParameters(_ parameters: [String: String]) {
         Logger.log("Updating variant external parameters: '\(parameters)'")
 
