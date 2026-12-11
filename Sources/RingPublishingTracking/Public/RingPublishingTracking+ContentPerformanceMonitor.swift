@@ -18,13 +18,17 @@ public extension RingPublishingTracking {
     /// - If user selected icon, element name can be omitted
     /// - For reporting click leading to article content, see `reportContentClick(...)`
     ///
-    /// - Parameter selectedElementName: String
-    func reportClick(selectedElementName: String?) {
-        Logger.log("Reporting click event for element named: '\(selectedElementName.logable)'")
+    /// - Parameters:
+    ///   - selectedElementName: Name of the element that user clicked
+    ///   - clickContext: Optional context of the click, e.g. the screen or component the element belongs to
+    func reportClick(selectedElementName: String?, clickContext: String? = nil) {
+        let clickContextLog = clickContext.map { ", click context: '\($0)'" } ?? ""
+        Logger.log("Reporting click event for element named: '\(selectedElementName.logable)'\(clickContextLog)")
 
         let event = eventsFactory.createClickEvent(selectedElementName: selectedElementName,
                                                    publicationUrl: nil,
-                                                   contentIdentifier: nil)
+                                                   contentIdentifier: nil,
+                                                   clickContext: clickContext)
         reportEvents([event])
     }
 

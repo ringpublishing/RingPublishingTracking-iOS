@@ -201,6 +201,35 @@ class RingPublishingTrackingTests: XCTestCase {
                        "Reported page view should not carry view type")
     }
 
+    func testReportClick_clickContextProvided_clickEventCarriesVE_VC_andNoContentParameters() throws {
+        // Given
+        let queueManager = RingPublishingTracking.shared.eventsService?.eventsQueueManager
+
+        // When
+        RingPublishingTracking.shared.reportClick(selectedElementName: "home_feed/weather_card/more_button",
+                                                  clickContext: "weather_card")
+
+        // Then
+        let clickEvent = try XCTUnwrap(queueManager?.events.allElements.last)
+        XCTAssertEqual(clickEvent.eventParameters["VE"], "home_feed/weather_card/more_button", "VE should be the element name")
+        XCTAssertEqual(clickEvent.eventParameters["VC"], "weather_card", "VC should be the click context")
+        XCTAssertNil(clickEvent.eventParameters["VU"], "VU should be empty")
+        XCTAssertNil(clickEvent.eventParameters["PU"], "PU should be empty")
+    }
+
+    func testReportClick_clickContextNotProvided_clickEventHasNoVC() throws {
+        // Given
+        let queueManager = RingPublishingTracking.shared.eventsService?.eventsQueueManager
+
+        // When
+        RingPublishingTracking.shared.reportClick(selectedElementName: "element1")
+
+        // Then
+        let clickEvent = try XCTUnwrap(queueManager?.events.allElements.last)
+        XCTAssertEqual(clickEvent.eventParameters["VE"], "element1", "VE should be the element name")
+        XCTAssertNil(clickEvent.eventParameters["VC"], "VC should be empty")
+    }
+
     func testReportContentPageView_noKeepAliveDataSourceProvided_keepAliveTrackingDoesNotStart() {
         // Given
         var reportedLogs = [String]()

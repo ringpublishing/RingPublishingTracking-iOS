@@ -1,0 +1,11 @@
+1.17.0 Release notes (2026-12-10)
+================================
+
+Improvements to the 'RingPublishingTracking' module.
+
+### Changes
+
+* Added optional 'clickContext' to 'reportClick':
+    - signature: 'reportClick(selectedElementName:clickContext:)', where 'clickContext' is optional (default 'nil')
+    - when passed, the click event carries it in the 'VC' parameter, as 'reportContentClick' already does
+    - calls without 'clickContext' report the same event as before
